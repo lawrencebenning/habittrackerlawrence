@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Habit Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F4F8;--sf:#fff;--ink:#17212E;--mu:#617083;--ln:#DDE3EB;--ac:#2F5BEA;--acs:#E4EBFD;--onac:#fff;--ok:#16976A;--oks:#DDF3EA;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F141B;--sf:#18202A;--ink:#E8EDF3;--mu:#93A0B0;--ln:#2A3542;--ac:#7C9CFF;--acs:#22304F;--onac:#0F141B;--ok:#3CCB8F;--oks:#17382C}}
+:root[data-theme="dark"]{--bg:#0F141B;--sf:#18202A;--ink:#E8EDF3;--mu:#93A0B0;--ln:#2A3542;--ac:#7C9CFF;--acs:#22304F;--onac:#0F141B;--ok:#3CCB8F;--oks:#17382C}
+html{scroll-padding-top:env(safe-area-inset-top,0px);color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.02em}
+h2{font-size:16px;font-weight:700;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--sf);border-radius:10px;min-height:44px;padding:0 14px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.nav{display:flex;gap:6px}
+.nav button{min-width:44px;padding:0 12px}
+.range{color:var(--mu);margin:2px 0 0;font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;min-height:68px}
+.day small{color:var(--mu);font-size:12px}
+.day b{font-size:17px;font-weight:700}
+.day i{display:block;width:70%;height:4px;border-radius:2px;background:var(--ln);overflow:hidden}
+.day i u{display:block;height:100%;background:var(--ok);text-decoration:none}
+.day.sel{background:var(--ac);border-color:var(--ac);color:var(--onac)}
+.day.sel small{color:inherit;opacity:.85}
+.day.sel i{background:rgba(255,255,255,.35)}
+.day.today b::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:currentColor;margin:1px auto 0}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.hd span{color:var(--mu);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.opt.on{background:var(--ac);border-color:var(--ac);color:var(--onac);font-weight:700}
+.opt.ok.on{background:var(--ok);border-color:var(--ok);color:var(--onac)}
+.meals{display:flex;gap:8px;align-items:center;margin-top:10px}
+.meals span{color:var(--mu);font-size:14px;margin-right:4px}
+.meals button{width:44px;padding:0;border-radius:50%}
+.meals button.on{background:var(--ok);border-color:var(--ok);color:var(--onac);font-weight:700}
+.mood button{font-size:24px;width:52px;padding:0}
+.mood button.on{background:var(--acs);border-color:var(--ac)}
+input[type=text],input[type=number]{width:100%;min-height:44px;border:1px solid var(--ln);border-radius:10px;padding:0 12px;background:var(--bg)}
+.pg{display:flex;gap:10px;align-items:center}
+.pg input{width:96px}
+.bar{height:8px;border-radius:4px;background:var(--ln);overflow:hidden;flex:1}
+.bar u{display:block;height:100%;background:var(--ac);text-decoration:none;transition:width .25s}
+.bar.done u{background:var(--ok)}
+.step{display:flex;align-items:center;gap:12px}
+.step button{width:44px;padding:0;font-size:20px}
+.step b{font-size:22px;min-width:28px;text-align:center}
+.sum{display:grid;gap:12px}
+.sum div{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;font-size:14px}
+.sum em{font-style:normal;color:var(--mu);min-width:44px;text-align:right}
+.sub{color:var(--mu);font-size:13px;margin:10px 0 0}
+@media (max-width:420px){.sum div{grid-template-columns:96px 1fr auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Habit Tracker</h1><p class="range" id="range"></p></div>
+    <div class="nav">
+      <button data-a="prev" aria-label="Minggu sebelumnya">‹</button>
+      <button data-a="today">Hari ini</button>
+      <button data-a="next" aria-label="Minggu berikutnya">›</button>
+    </div>
+  </div>
+  <div class="week" id="week"></div>
+  <div id="dayview"></div>
+  <section class="card"><div class="hd"><h2>Ringkasan minggu ini</h2></div><div class="sum" id="sum"></div></section>
+</main>
+<script>
+var DN=['Sen','Sel','Rab','Kam','Jum','Sab','Min'],MOODS=['😞','😕','😐','🙂','😄'],K='habit-tracker-v1';
+var data={};
+try{data=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){data={}}
+function save(){try{localStorage.setItem(K,JSON.stringify(data))}catch(e){}}
+function pad(n){return String(n).padStart(2,'0')}
+function key(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x}
+function fromKey(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+var weekStart=monday(new Date()),sel=key(new Date()),todayK=key(new Date());
+function ent(k){return data[k]||{}}
+function score(e){
+  var s=0;
+  if(e.work>=1)s++;
+  if(e.mandi)s++; if(e.gigi)s++; if(e.obat)s++;
+  if((e.makan||0)>=3)s++;
+  if(e.mood)s++; if(e.learn)s++;
+  if((e.pages||0)>=30)s++;
+  return s/8;
+}
+function fmt(d,o){return d.toLocaleDateString('id-ID',o)}
+function on(c){return c?' on':''}
+function render(){
+  var days=[];for(var i=0;i<7;i++)days.push(addDays(weekStart,i));
+  document.getElementById('range').textContent=fmt(days[0],{day:'numeric',month:'short'})+' sampai '+fmt(days[6],{day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('week').innerHTML=days.map(function(d,i){
+    var k=key(d);
+    return '<button class="day'+(k===sel?' sel':'')+(k===todayK?' today':'')+'" data-a="day" data-v="'+k+'" aria-pressed="'+(k===sel)+'"><small>'+DN[i]+'</small><b>'+d.getDate()+'</b><i><u style="width:'+Math.round(score(ent(k))*100)+'%"></u></i></button>';
+  }).join('');
+  var e=ent(sel),wk=weekStats(days);
+  var pages=e.pages||0,ap=e.apply||0;
+  var h='';
+  h+='<div class="hd" style="margin:4px 2px 10px"><h2>'+fmt(fromKey(sel),{weekday:'long',day:'numeric',month:'long'})+'</h2><span>'+Math.round(score(e)*100)+'% target harian</span></div>';
+  h+='<section class="card"><div class="hd"><h2>Pekerjaan</h2><span>Selesaikan, atau lampaui</span></div><div class="row">'
+    +'<button class="opt'+on(e.work===1)+'" data-a="work" data-v="1">Selesai</button>'
+    +'<button class="opt ok'+on(e.work===2)+'" data-a="work" data-v="2">Melebihi target</button></div></section>';
+  h+='<section class="card"><div class="hd"><h2>Sanitasi</h2><span>Mandi, sikat gigi, obat, makan</span></div><div class="row">'
+    +'<button class="opt'+on(e.mandi)+'" data-a="tog" data-v="mandi">Mandi</button>'
+    +'<button class="opt'+on(e.gigi)+'" data-a="tog" data-v="gigi">Sikat gigi</button>'
+    +'<button class="opt'+on(e.obat)+'" data-a="tog" data-v="obat">Minum obat</button></div>'
+    +'<div class="meals"><span>Makan</span>'
+    +[1,2,3].map(function(n){return '<button class="'+((e.makan||0)>=n?'on':'')+'" data-a="makan" data-v="'+n+'" aria-label="Makan '+n+' kali">'+n+'</button>'}).join('')
+    +'<span>'+(e.makan||0)+' dari 3 kali</span></div></section>';
+  h+='<section class="card"><div class="hd"><h2>Happiness</h2><span>Seberapa bahagia hari ini?</span></div><div class="row mood">'
+    +MOODS.map(function(m,i){return '<button class="'+(e.mood===i+1?'on':'')+'" data-a="mood" data-v="'+(i+1)+'" aria-label="Mood '+(i+1)+' dari 5">'+m+'</button>'}).join('')+'</div></section>';
+  h+='<section class="card"><div class="hd"><h2>Learning</h2></div><div class="row"><button class="opt'+on(e.learn)+'" data-a="tog" data-v="learn">Sudah belajar</button></div>'
+    +'<p class="sub" style="margin-bottom:8px">Belajar apa hari ini?</p><input type="text" id="note" value="'+esc(e.note||'')+'" placeholder="Misalnya: Excel pivot table"></section>';
+  h+='<section class="card"><div class="hd"><h2>Baca buku</h2><span>Target 30 halaman</span></div><div class="pg"><input type="number" id="pages" min="0" inputmode="numeric" value="'+(pages||'')+'" placeholder="0" aria-label="Halaman dibaca"><div class="bar'+(pages>=30?' done':'')+'"><u style="width:'+Math.min(100,pages/30*100)+'%"></u></div></div></section>';
+  h+='<section class="card"><div class="hd"><h2>Angkat beban</h2><span>'+wk.gym+' dari 3 kali minggu ini</span></div><div class="row"><button class="opt ok'+on(e.gym)+'" data-a="tog" data-v="gym">Sudah angkat beban</button></div></section>';
+  h+='<section class="card"><div class="hd"><h2>Lari</h2><span>'+wk.run+' dari 1 kali minggu ini</span></div><div class="row"><button class="opt ok'+on(e.run)+'" data-a="tog" data-v="run">Sudah lari</button></div></section>';
+  h+='<section class="card"><div class="hd"><h2>Apply kerjaan</h2><span>Jumlah lamaran hari ini</span></div><div class="step"><button data-a="apply" data-v="-1" aria-label="Kurangi">−</button><b>'+ap+'</b><button data-a="apply" data-v="1" aria-label="Tambah">+</button></div></section>';
+  document.getElementById('dayview').innerHTML=h;
+  document.getElementById('sum').innerHTML=[
+    ['Angkat beban',wk.gym,3,wk.gym+'/3'],
+    ['Lari',wk.run,1,wk.run+'/1'],
+    ['Baca 30 halaman',wk.read,7,wk.read+'/7 hari'],
+    ['Kerja selesai',wk.work,7,wk.work+'/7 hari'],
+    ['Learning',wk.learn,7,wk.learn+'/7 hari'],
+    ['Sanitasi lengkap',wk.san,7,wk.san+'/7 hari']
+  ].map(function(r){var p=Math.min(100,r[1]/r[2]*100);return '<div><span>'+r[0]+'</span><span class="bar'+(r[1]>=r[2]?' done':'')+'"><u style="width:'+p+'%"></u></span><em>'+r[3]+'</em></div>'}).join('')
+  +'<div><span>Lamaran kerja</span><span></span><em>'+wk.apply+' total</em></div>'
+  +'<div><span>Rata-rata mood</span><span></span><em>'+(wk.moodN?(wk.moodSum/wk.moodN).toFixed(1)+' / 5':'belum ada')+'</em></div>';
+}
+function weekStats(days){
+  var w={gym:0,run:0,read:0,work:0,learn:0,san:0,apply:0,moodSum:0,moodN:0};
+  days.forEach(function(d){
+    var e=ent(key(d));
+    if(e.gym)w.gym++; if(e.run)w.run++;
+    if((e.pages||0)>=30)w.read++;
+    if(e.work>=1)w.work++; if(e.learn)w.learn++;
+    if(e.mandi&&e.gigi&&e.obat&&(e.makan||0)>=3)w.san++;
+    w.apply+=e.apply||0;
+    if(e.mood){w.moodSum+=e.mood;w.moodN++}
+  });
+  return w;
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;')}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,v=b.dataset.v;
+  if(a==='prev'){weekStart=addDays(weekStart,-7);sel=key(weekStart)}
+  else if(a==='next'){weekStart=addDays(weekStart,7);sel=key(weekStart)}
+  else if(a==='today'){weekStart=monday(new Date());sel=key(new Date())}
+  else if(a==='day'){sel=v}
+  else{
+    var e=data[sel]=data[sel]||{};
+    if(a==='work')e.work=e.work===+v?0:+v;
+    else if(a==='tog')e[v]=!e[v];
+    else if(a==='makan'){var n=+v;e.makan=(e.makan||0)===n?n-1:n}
+    else if(a==='mood')e.mood=e.mood===+v?0:+v;
+    else if(a==='apply')e.apply=Math.max(0,(e.apply||0)+ +v);
+    save();
+  }
+  render();
+});
+document.addEventListener('change',function(ev){
+  if(ev.target.id==='pages'){var e=data[sel]=data[sel]||{};e.pages=Math.max(0,parseInt(ev.target.value,10)||0);save();render()}
+});
+document.addEventListener('input',function(ev){
+  if(ev.target.id==='note'){var e=data[sel]=data[sel]||{};e.note=ev.target.value;save()}
+});
+render();
+</script>
+</body>
+</html>
